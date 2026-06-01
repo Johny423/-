@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小说阅读助手 - 分析历史</title>
+    <style>
+        :root {
+            --bg: #faf8f5;
+            --card: #ffffff;
+            --text: #2c2416;
+            --text-secondary: #5c5347;
+            --text-muted: #8b8378;
+            --primary: #5b7a9a;
+            --primary-hover: #4a6989;
+            --primary-light: #eef3f8;
+            --border: #e8e3db;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--card);
+            padding: 0.75rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #3d4f5f;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .nav-links { display: flex; gap: 0.5rem; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .nav-links a:hover { color: var(--primary); background: var(--primary-light); }
+        .nav-links a.active { color: var(--primary); background: var(--primary-light); font-weight: 600; }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem 4rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .page-header .subtitle {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 0.3rem;
+        }
+
+        .history-card {
+            background: var(--card);
+            padding: 1.3rem 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.15s;
+            gap: 1rem;
+        }
+        .history-card:hover {
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-color: #d5cec3;
+        }
+
+        .card-info { min-width: 0; flex: 1; }
+        .book-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .book-title .icon { flex-shrink: 0; }
+        .book-meta {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .book-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .card-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover { background: var(--primary-light); }
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+        }
+        .btn-ghost:hover { color: #c46666; border-color: #f0c8c8; background: #fdf2f2; }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-muted);
+        }
+        .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+        .empty-state p { margin: 0.5rem 0; font-size: 0.95rem; }
+        .empty-state .btn { margin-top: 1.2rem; }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem 0.75rem 2.5rem; }
+            .history-card { flex-direction: column; align-items: flex-start; }
+            .card-actions { width: 100%; justify-content: flex-end; }
+            .navbar { padding: 0.75rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">📖 小说阅读助手</a>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            <a href="/history.html" class="active">分析历史</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🕒 分析历史</h1>
+            <p class="subtitle">记录保存在浏览器本地存储中，清除缓存后数据会丢失</p>
+        </div>
+
+        <div id="historyList"></div>
+
+        <div class="empty-state" id="emptyState" style="display:none;">
+            <div class="empty-icon">📭</div>
+            <p>暂无分析记录</p>
+            <p style="font-size:0.85rem;">上传小说并生成梗概后，记录会自动出现在这里</p>
+            <a href="/" class="btn btn-outline">📂 去上传小说</a>
+        </div>
+    </div>
+
+    <script>
+        function loadHistory() {
+            const records = JSON.parse(localStorage.getItem('novel_history') || '[]');
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('emptyState');
+
+            if (records.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            list.innerHTML = records.map((r, i) => `
+                <div class="history-card">
+                    <div class="card-info">
+                        <div class="book-title">
+                            <span class="icon">📄</span> ${escapeHtml(r.filename)}
+                        </div>
+                        <div class="book-meta">
+                            <span>📅 ${r.date}</span>
+                            <span>📝 ${r.chars}字</span>
+                            <span>💬 ${r.chatCount}轮对话</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="/" class="btn btn-outline">📖 查看笔记</a>
+                        <button class="btn btn-ghost" onclick="deleteRecord(${i})" title="删除记录">🗑</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteRecord(index) {
+            if (!confirm('确定要删除这条分析记录吗？此操作不可恢复。')) return;
+            const records = JSON.parse(localStorage.getItem('novel_history') || '[]');
+            records.splice(index, 1);
+            localStorage.setItem('novel_history', JSON.stringify(records));
+            loadHistory();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        loadHistory();
+    </script>
+</body>
+</html>

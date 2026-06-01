@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小说阅读助手</title>
+    <style>
+        :root {
+            --bg: #f7f4ef;
+            --card: #ffffff;
+            --text: #1e1b18;
+            --text-secondary: #4a4238;
+            --text-muted: #8c8276;
+            --primary: #4f6d7a;
+            --primary-hover: #3d5661;
+            --primary-light: #eaf0f3;
+            --primary-glow: rgba(79, 109, 122, 0.08);
+            --border: #e0dbd2;
+            --border-light: #ede8df;
+            --success: #5c8a67;
+            --success-light: #eaf3ec;
+            --warn: #c08a54;
+            --warn-light: #fdf5ed;
+            --danger: #c46666;
+            --danger-light: #fdf2f2;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --reading-width: 700px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(180deg, #f7f4ef 0%, #f0ece5 100%);
+            font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, 'Times New Roman', serif;
+            color: var(--text);
+            line-height: 1.8;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::selection {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: #d5cfc4;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #b5aea0; }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: rgba(255,255,255,0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.7rem 2rem;
+            box-shadow: 0 1px 0 var(--border-light), var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            letter-spacing: 0.01em;
+        }
+        .logo .icon {
+            font-size: 1.35rem;
+            filter: grayscale(0.15);
+        }
+        .nav-links { display: flex; gap: 0.3rem; }
+        .nav-links a {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.9rem;
+            border-radius: var(--radius-xs);
+            transition: var(--transition);
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .nav-links a.active {
+            color: var(--primary);
+            background: var(--primary-light);
+            font-weight: 600;
+        }
+
+        /* ── Page Layout ── */
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        /* ── Upload Zone ── */
+        .upload-zone {
+            background: var(--card);
+            border: 2px dashed #d5cec3;
+            border-radius: var(--radius);
+            padding: 2.8rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, var(--primary-glow) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .upload-zone:hover::before,
+        .upload-zone.dragover::before {
+            opacity: 1;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #f9f7f2;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: scale(1.01);
+        }
+        .upload-zone.uploaded {
+            border-style: solid;
+            border-color: var(--success);
+            background: linear-gradient(135deg, #f5faf6 0%, #eaf3ec 100%);
+            cursor: default;
+        }
+        .upload-zone.uploaded::before { display: none; }
+        .upload-zone.uploaded:hover { transform: none; box-shadow: var(--shadow-sm); }
+        .upload-icon {
+            font-size: 2.8rem;
+            margin-bottom: 0.6rem;
+            position: relative;
+            z-index: 1;
+            transition: var(--transition);
+        }
+        .upload-zone:hover .upload-icon { transform: translateY(-2px); }
+        .upload-zone h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+        .upload-zone .hint {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            position: relative;
+            z-index: 1;
+        }
+        .upload-zone .formats {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 0.6rem;
+            position: relative;
+            z-index: 1;
+        }
+        #fileInput { display: none; }
+
+        /* ── Status Bar ── */
+        .status-bar {
+            display: none;
+            padding: 0.75rem 1.1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            animation: fadeSlideIn 0.3s ease;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status-bar.show { display: flex; }
+        .status-bar.success { background: var(--success-light); color: #2d4a35; border: 1px solid #b5d1bc; }
+        .status-bar.error { background: var(--danger-light); color: #6b2a2a; border: 1px solid #f0c8c8; }
+        .status-bar.loading { background: var(--primary-light); color: #3d5661; border: 1px solid #c5d5e0; }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius-xs);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(79, 109, 122, 0.18);
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 14px rgba(79, 109, 122, 0.28);
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            background: #b0babf;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover { background: var(--primary-light); }
+        .btn-export {
+            background: var(--success);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(92, 138, 103, 0.18);
+        }
+        .btn-export:hover {
+            background: #4d7a58;
+            box-shadow: 0 4px 14px rgba(92, 138, 103, 0.28);
+            transform: translateY(-1px);
+        }
+        .btn-sm {
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+            border-radius: var(--radius-xs);
+            font-weight: 500;
+            gap: 0.2rem;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        /* ── Summary Section ── */
+        .summary-section {
+            display: none;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 2.5rem 3rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .summary-section.visible { display: block; }
+        .summary-section .section-title {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1.75rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ── Rendered Markdown (Reading View) ── */
+        .rendered {
+            color: var(--text);
+            font-size: 14.5px;
+            line-height: 1.75;
+            max-width: var(--reading-width);
+            margin: 0 auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+        }
+        .rendered p {
+            margin: 0.85rem 0;
+            text-indent: 2em;
+        }
+        .rendered p:first-of-type { text-indent: 0; }
+        .rendered p:last-child { margin-bottom: 0; }
+        .rendered ul, .rendered ol {
+            margin: 0.7rem 0 0.7rem 1.5rem;
+            padding: 0;
+        }
+        .rendered li {
+            margin: 0.35rem 0;
+            padding-left: 0.2rem;
+        }
+        .rendered li::marker { color: var(--primary); }
+        .rendered strong {
+            color: #1e1b18;
+            font-weight: 700;
+        }
+        .rendered blockquote {
+            border-left: 3px solid var(--warn);
+            background: var(--warn-light);
+            padding: 0.75rem 1.2rem;
+            margin: 1.2rem 0;
+            color: var(--text-secondary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.96em;
+        }
+        .rendered blockquote p { font-style: italic; }
+        .rendered blockquote h3,
+        .rendered blockquote h4,
+        .rendered blockquote li,
+        .rendered blockquote strong,
+        .rendered blockquote th,
+        .rendered blockquote td { font-style: normal; }
+        .rendered hr {
+            border: none;
+            border-top: 1px solid var(--border-light);
+            margin: 1.8rem 0;
+        }
+        .rendered code {
+            background: #f5f2ed;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.92em;
+            color: #8b5e3c;
+            font-family: 'SF Mono', 'Cascadia Code', 'Consolas', 'Menlo', monospace;
+        }
+        .rendered .timeline-item {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 0.75rem 1rem;
+            background: #fdfcf9;
+            border-left: 3px solid var(--primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+        .rendered .timeline-item .phase {
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            min-width: 6em;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+        }
+        .rendered .character-card {
+            display: flex;
+            gap: 0.6rem;
+            margin: 0.5rem 0 0.5rem 0.3rem;
+            padding: 0.5rem 0;
+            align-items: baseline;
+        }
+        .rendered .character-card .char-name {
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* ── Loading ── */
+        .loading-row {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            color: var(--text-muted);
+            padding: 2.5rem 0;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.93rem;
+        }
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .loading-dots span {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotPulse {
+            0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+            40% { opacity: 1; transform: scale(1.2); }
+        }
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Chat Section ── */
+        .chat-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+        .chat-header {
+            padding: 1.1rem 1.5rem;
+            background: linear-gradient(180deg, #fff 0%, #fdfcf9 100%);
+            border-bottom: 1px solid var(--border-light);
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.95rem;
+        }
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            background: #faf9f6;
+            scroll-behavior: smooth;
+        }
+        .chat-messages .msg {
+            max-width: 80%;
+            padding: 0.95rem 1.2rem;
+            border-radius: 16px;
+            font-size: 0.93rem;
+            line-height: 1.75;
+            word-break: break-word;
+            position: relative;
+            animation: msgIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-messages .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: #fff;
+            border-bottom-right-radius: 6px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            box-shadow: 0 2px 10px rgba(79, 109, 122, 0.2);
+        }
+        .chat-messages .msg.ai {
+            align-self: flex-start;
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-bottom-left-radius: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+        .chat-messages .msg.ai .msg-label {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-messages .msg.ai .rendered {
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+        }
+        .chat-messages .msg.ai .rendered p { text-indent: 0; margin: 0.7rem 0; }
+        .chat-messages .msg.ai .rendered h2 { font-size: 1.05rem; margin-top: 0.9rem; }
+        .chat-messages .msg.ai .rendered h3 { font-size: 0.95rem; }
+        .chat-messages .msg.ai .rendered li { font-size: 14px; }
+        .chat-messages .msg.ai .rendered h1 { font-size: 1.15rem; margin-bottom: 0.8rem; }
+
+        .copy-btn {
+            background: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.73rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--text-muted);
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .copy-btn:hover {
+            border-color: var(--border);
+            color: var(--text-secondary);
+            background: #f5f2ed;
+        }
+        .copy-btn.copied {
+            color: var(--success);
+            border-color: #b5d1bc;
+            background: var(--success-light);
+        }
+
+        /* ── Chat Input ── */
+        .chat-input-row {
+            display: flex;
+            gap: 0.6rem;
+            padding: 1rem 1.25rem;
+            background: #fff;
+            border-top: 1px solid var(--border-light);
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 0.75rem 1.1rem;
+            border: 1.5px solid #e0dbd2;
+            border-radius: 24px;
+            outline: none;
+            font-size: 0.93rem;
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #faf9f6;
+        }
+        .chat-input-row input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+        .chat-input-row input:disabled { background: #f0ede6; opacity: 0.6; }
+        .chat-input-row input::placeholder { color: #bfb8aa; }
+        .chat-input-row button {
+            padding: 0.75rem 1.6rem;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(79, 109, 122, 0.18);
+        }
+        .chat-input-row button:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 14px rgba(79, 109, 122, 0.28);
+        }
+        .chat-input-row button:active { transform: scale(0.97); }
+        .chat-input-row button:disabled {
+            background: #b0babf;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ── Quick Tags Bar ── */
+        .quick-tags-bar {
+            background: #fdfcf9;
+            border-bottom: 1px solid var(--border-light);
+            user-select: none;
+        }
+        .quick-tags-categories {
+            display: flex;
+            gap: 0.2rem;
+            overflow-x: auto;
+            padding: 0.5rem 0.8rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .quick-tags-categories::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .cat-btn:hover {
+            background: #f0ece5;
+            color: var(--text-secondary);
+        }
+        .cat-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: #c5d5e0;
+        }
+        .cat-btn .cat-icon { font-size: 0.9rem; }
+
+        .quick-tags-panel {
+            display: none;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 0.6rem 0.9rem 0.7rem;
+            background: #fff;
+            border-top: 1px solid var(--border-light);
+            animation: fadeSlideIn 0.25s ease;
+        }
+        .quick-tags-panel.show { display: flex; }
+        .tag-chip {
+            font-size: 0.76rem;
+            background: #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .tag-chip:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(79, 109, 122, 0.2);
+        }
+        .tag-chip .chip-arrow {
+            font-size: 0.65rem;
+            opacity: 0;
+            transform: translateX(-4px);
+            transition: var(--transition);
+        }
+        .tag-chip:hover .chip-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ── Chat Welcome ── */
+        .chat-welcome {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 3rem 1.5rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .chat-welcome .welcome-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .chat-welcome p { margin: 0.3rem 0; line-height: 1.7; }
+        .chat-welcome .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1.2rem;
+        }
+        .chat-welcome .ex-chip {
+            font-size: 0.82rem;
+            background: #f5f2ed;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .chat-welcome .ex-chip:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: #c5d5e0;
+            transform: translateY(-1px);
+        }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 999;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 780px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            padding: 2.5rem;
+            animation: modalIn 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 2px solid var(--primary-light);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .modal-header h2 { font-size: 1.25rem; font-weight: 700; }
+        .modal-close {
+            width: 34px; height: 34px;
+            border: none;
+            background: #f5f2ed;
+            border-radius: var(--radius-xs);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .modal-close:hover { background: #e0dbd2; color: var(--text); }
+        .modal-box .rendered { max-width: none; font-size: 14.5px; }
+        .modal-box .rendered h2 { font-size: 1.1rem; }
+        .modal-box .rendered h1 { font-size: 1.25rem; }
+        .modal-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .modal-actions button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.55rem 1.2rem;
+            border-radius: var(--radius-xs);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .btn-download {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(79, 109, 122, 0.18);
+        }
+        .btn-download:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 14px rgba(79, 109, 122, 0.28);
+        }
+        .btn-copy-all {
+            background: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-copy-all:hover { background: var(--primary-light); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e1b18;
+            color: #fff;
+            padding: 0.7rem 1.6rem;
+            border-radius: 24px;
+            font-size: 0.85rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ── Table Styles ── */
+        .rendered table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 13.5px;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+        .rendered table thead { background: var(--primary); color: #fff; }
+        .rendered table th {
+            padding: 0.6rem 0.9rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82em;
+            letter-spacing: 0.02em;
+        }
+        .rendered table td {
+            padding: 0.55rem 0.9rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+        .rendered table tbody tr { background: #fff; transition: background var(--transition); }
+        .rendered table tbody tr:nth-child(even) { background: #faf9f6; }
+        .rendered table tbody tr:hover { background: var(--primary-light); }
+        .rendered table td:first-child { font-weight: 600; color: var(--primary); }
+
+        /* ── Callout Boxes ── */
+        .rendered .callout {
+            margin: 1rem 0;
+            padding: 0.85rem 1.2rem;
+            border-radius: var(--radius-sm);
+            border-left: 4px solid;
+            font-size: 14px;
+            line-height: 1.7;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        }
+        .rendered .callout.info {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: #3d5661;
+        }
+        .rendered .callout.highlight {
+            background: var(--warn-light);
+            border-color: var(--warn);
+            color: #5c3d1a;
+        }
+        .rendered .callout.warning {
+            background: var(--danger-light);
+            border-color: var(--danger);
+            color: #6b2a2a;
+        }
+        .rendered .callout.tip {
+            background: var(--success-light);
+            border-color: var(--success);
+            color: #2d4a35;
+        }
+        .rendered .callout .callout-icon { display: inline-block; margin-right: 0.4rem; font-size: 1rem; }
+        .rendered .callout .callout-body {
+            display: inline;
+        }
+        .rendered .callout .callout-body h3,
+        .rendered .callout .callout-body h4 {
+            display: block;
+            margin: 0.4rem 0 0.3rem;
+            color: inherit;
+            font-size: 0.95rem;
+            border: none;
+            padding: 0;
+        }
+        .rendered .callout .callout-body ul,
+        .rendered .callout .callout-body ol {
+            margin: 0.3rem 0 0.3rem 1.2rem;
+            display: block;
+        }
+        .rendered .callout .callout-body li {
+            margin: 0.15rem 0;
+            font-style: normal;
+        }
+        .rendered .callout .callout-body p {
+            margin: 0.3rem 0;
+            text-indent: 0;
+        }
+        .rendered .callout .callout-body strong { color: inherit; }
+        .rendered .callout strong { color: inherit; }
+
+        /* ── Timeline ── */
+        .rendered .timeline {
+            position: relative;
+            padding-left: 1.8rem;
+            margin: 1rem 0;
+        }
+        .rendered .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.45rem;
+            top: 0.3rem;
+            bottom: 0.3rem;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), #c5d5e0);
+            border-radius: 1px;
+        }
+        .rendered .timeline-item {
+            position: relative;
+            margin: 0.9rem 0;
+            padding: 0.8rem 1.1rem;
+            background: #fdfcf9;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 0.93rem;
+            transition: var(--transition);
+        }
+        .rendered .timeline-item:hover {
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+            border-color: #d5cec3;
+        }
+        .rendered .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 1.1rem;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .rendered .timeline-item .phase-tag {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* ── Key Point Highlight ── */
+        .rendered .key-point {
+            background: linear-gradient(135deg, #fef9ed 0%, #fdf5ed 100%);
+            border: 1px solid #e0cfa0;
+            border-radius: var(--radius-sm);
+            padding: 0.8rem 1.2rem;
+            margin: 0.8rem 0;
+            font-weight: 600;
+            color: #5c3d1a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.93rem;
+        }
+        .rendered .key-point::before {
+            content: '🔑';
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        /* ── Section Divider ── */
+        .rendered .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 2rem 0 1.2rem;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .rendered .section-divider::before,
+        .rendered .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #c5d5e0, transparent);
+        }
+
+        /* ── Badge Tags ── */
+        .rendered .badge {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin-right: 0.3rem;
+        }
+        .rendered .badge.primary { background: var(--primary-light); color: var(--primary-hover); }
+        .rendered .badge.accent { background: var(--warn-light); color: #b87820; }
+        .rendered .badge.success { background: var(--success-light); color: #4d7a58; }
+
+        /* ── Character Card Grid ── */
+        .rendered .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.9rem;
+            margin: 1rem 0;
+        }
+        .rendered .char-card {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 1.1rem;
+            transition: var(--transition);
+        }
+        .rendered .char-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .rendered .char-card .char-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .rendered .char-card .char-role {
+            font-size: 0.8rem;
+            color: var(--warn);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .rendered .char-card .char-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ── Enhanced Headings ── */
+        .rendered h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 1.2rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--primary-light);
+        }
+        .rendered h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1.8rem 0 0.8rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .rendered h2:first-child { margin-top: 0; }
+        .rendered h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4a5a6a;
+            margin: 1.3rem 0 0.5rem;
+        }
+        .rendered h4 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 0.93rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 1rem 0 0.4rem;
+        }
+
+        /* ── Mermaid Diagrams ── */
+        .mermaid-container {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin: 1.2rem 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+        .mermaid-container .mermaid {
+            display: inline-block;
+            min-width: 200px;
+        }
+        .mermaid-container .mermaid.rendered svg {
+            max-width: 100%;
+            height: auto;
+        }
+        .mermaid-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 1rem;
+        }
+
+        /* ── Enhanced Info Table (key-value overview) ── */
+        .rendered .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            font-size: 13.5px;
+        }
+        .rendered .info-table td {
+            padding: 0.55rem 0.9rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+        .rendered .info-table td:first-child {
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            width: 28%;
+            background: #faf9f6;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            font-size: 0.92em;
+            letter-spacing: 0.02em;
+        }
+        .rendered .info-table tr:last-child td { border-bottom: none; }
+
+        /* ── Comparison / Dual Column Table ── */
+        .rendered .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 13.5px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .rendered .compare-table thead th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: #fff;
+            padding: 0.55rem 0.9rem;
+            font-weight: 600;
+            font-size: 0.92em;
+            letter-spacing: 0.02em;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        }
+        .rendered .compare-table thead th:first-child {
+            background: var(--primary-hover);
+        }
+        .rendered .compare-table tbody td {
+            padding: 0.55rem 0.9rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+        .rendered .compare-table tbody tr:nth-child(even) { background: #faf9f6; }
+        .rendered .compare-table tbody tr:hover { background: var(--primary-light); }
+
+        /* ── Stat / Fact Highlight Grid ── */
+        .rendered .fact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        .rendered .fact-card {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 0.9rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .rendered .fact-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+        .rendered .fact-card .fact-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        }
+        .rendered .fact-card .fact-label {
+            font-size: 0.78em;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── Phase Timeline Refined ── */
+        .rendered .phase-block {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: 0.75rem 1rem;
+            margin: 0.7rem 0;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        .rendered .phase-block:hover {
+            box-shadow: var(--shadow-sm);
+            border-left-color: var(--primary-hover);
+        }
+        .rendered .phase-block .phase-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.95em;
+            margin-bottom: 0.3rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        }
+        .rendered .phase-block .phase-detail {
+            color: var(--text-secondary);
+            font-size: 0.93em;
+            line-height: 1.65;
+        }
+        .rendered .phase-block .phase-detail strong {
+            color: var(--text);
+        }
+
+        /* ── Relation Matrix Table ── */
+        .rendered .relation-table {
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.82rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .rendered .relation-table th,
+        .rendered .relation-table td {
+            padding: 0.4rem 0.7rem;
+            border: 1px solid var(--border-light);
+            text-align: center;
+            min-width: 3.5rem;
+        }
+        .rendered .relation-table th {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.78rem;
+        }
+        .rendered .relation-table td:first-child {
+            background: #faf9f6;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ── Extended Blockquote Styles ── */
+        .rendered blockquote h3,
+        .rendered blockquote h4 {
+            margin: 0.4rem 0 0.3rem;
+            color: inherit;
+            font-size: 0.95rem;
+        }
+        .rendered blockquote ul,
+        .rendered blockquote ol {
+            margin: 0.3rem 0 0.3rem 1.2rem;
+        }
+        .rendered blockquote li { margin: 0.15rem 0; font-style: normal; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .page { padding: 1rem 0.75rem 2.5rem; }
+            .upload-zone { padding: 1.8rem 1.2rem; }
+            .chat-messages { height: 380px; padding: 1rem; }
+            .summary-section { padding: 1.5rem; }
+            .action-row { flex-direction: column; }
+            .chat-messages .msg { max-width: 88%; }
+            .rendered { font-size: 14px; }
+            .modal-box { padding: 1.5rem; }
+            .navbar { padding: 0.7rem 1rem; }
+            .rendered table { font-size: 0.82rem; }
+            .rendered table th, .rendered table td { padding: 0.5rem 0.6rem; }
+            .rendered .char-grid { grid-template-columns: 1fr; }
+            .doc-page { padding: 2rem 1.5rem; font-size: 0.95rem; }
+            .doc-view-toolbar { gap: 0.3rem; }
+            .doc-view-toolbar .doc-title { max-width: 100%; font-size: 0.8rem; }
+        }
+
+        /* ── Document View Overlay ── */
+        .doc-view-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #eae7df;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+        }
+        .doc-view-overlay.show { display: block; }
+
+        .doc-view-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.8rem 1.25rem;
+            background: rgba(255,255,255,0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-sm);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .doc-view-toolbar .doc-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text);
+            margin-right: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 40%;
+        }
+        .doc-view-toolbar button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-xs);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            white-space: nowrap;
+        }
+        .doc-toolbar-btn {
+            background: #fff;
+            border: 1px solid #d5cec3 !important;
+            color: var(--text-secondary);
+        }
+        .doc-toolbar-btn:hover { background: #f5f2ed; border-color: #b5aea0 !important; }
+        .doc-toolbar-download {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(79, 109, 122, 0.18);
+        }
+        .doc-toolbar-download:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 14px rgba(79, 109, 122, 0.28);
+        }
+        .doc-toolbar-close {
+            background: #f5f2ed;
+            color: var(--text-muted);
+            width: 34px; height: 34px;
+            padding: 0 !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-xs) !important;
+            font-size: 1rem;
+            border: none !important;
+        }
+        .doc-toolbar-close:hover { background: #e0dbd2; color: var(--text); }
+
+        /* ── Document Page (A4-like) ── */
+        .doc-page {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            background: #fff;
+            padding: 3rem 3.5rem;
+            box-shadow: 0 2px 24px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.06);
+            border-radius: 2px;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, system-ui, sans-serif;
+            font-size: 15px;
+            color: #1a1a1a;
+            line-height: 1.85;
+            min-height: 60vh;
+        }
+        .doc-page h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin: 0 0 0.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--primary);
+            letter-spacing: 0.03em;
+        }
+        .doc-page h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 1.8rem 0 0.7rem;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .doc-page h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 1.2rem 0 0.45rem;
+        }
+        .doc-page h4 {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 0.93rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 1rem 0 0.35rem;
+        }
+        .doc-page p {
+            margin: 0.5rem 0;
+            text-indent: 2em;
+            text-align: justify;
+        }
+        .doc-page p:first-of-type { text-indent: 0; }
+        .doc-page ul, .doc-page ol {
+            margin: 0.6rem 0 0.6rem 1.5rem;
+            padding: 0;
+        }
+        .doc-page li { margin: 0.35rem 0; padding-left: 0.2rem; }
+        .doc-page li::marker { color: var(--primary); }
+        .doc-page strong { color: #1a1a1a; font-weight: 700; }
+        .doc-page em { color: var(--text-secondary); }
+        .doc-page blockquote {
+            border-left: 4px solid var(--warn);
+            background: var(--warn-light);
+            padding: 0.6rem 1rem;
+            margin: 1rem 0;
+            color: #5c3d1a;
+            font-style: italic;
+            border-radius: 0 4px 4px 0;
+        }
+        .doc-page hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.8rem 0;
+            text-align: center;
+        }
+        .doc-page hr::after {
+            content: '§';
+            display: inline-block;
+            position: relative;
+            top: -0.75rem;
+            background: #fff;
+            padding: 0 0.8rem;
+            color: #b5a88a;
+            font-size: 0.9rem;
+        }
+        .doc-page table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .doc-page table thead { background: var(--primary); color: #fff; }
+        .doc-page table th {
+            padding: 0.6rem 0.9rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.03em;
+        }
+        .doc-page table td {
+            padding: 0.55rem 0.9rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: top;
+        }
+        .doc-page table tbody tr:nth-child(even) { background: #faf9f6; }
+        .doc-page code {
+            background: #f5f2ed;
+            padding: 0.1rem 0.35rem;
+            border-radius: 3px;
+            font-size: 0.9em;
+            color: #8b5e3c;
+            font-family: 'SF Mono', 'Consolas', monospace;
+        }
+        .doc-page pre {
+            background: #f8f7f4;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            padding: 1rem 1.2rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin: 0.8rem 0;
+        }
+        .doc-page pre code {
+            background: none;
+            padding: 0;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        /* ── Document page callouts ── */
+        .doc-page .callout {
+            margin: 0.8rem 0;
+            padding: 0.6rem 1rem;
+            border-left: 4px solid;
+            font-size: 0.9rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .doc-page .callout.info    { background: var(--primary-light); border-color: var(--primary); color: #3d5661; }
+        .doc-page .callout.highlight { background: var(--warn-light); border-color: var(--warn); color: #5c3d1a; }
+        .doc-page .callout.warning  { background: var(--danger-light); border-color: var(--danger); color: #6b2a2a; }
+        .doc-page .callout.tip      { background: var(--success-light); border-color: var(--success); color: #2d4a35; }
+
+        /* ── AI Message Doc-View Button ── */
+        .msg-actions {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+            padding-top: 0.45rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .msg-actions button {
+            font-size: 0.73rem;
+            padding: 0.25rem 0.55rem;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            background: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+        }
+        .msg-actions button:hover {
+            border-color: var(--border);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* ── Print Styles ── */
+        @media print {
+            body { background: #fff !important; }
+            .navbar, .upload-zone, .status-bar, .action-row, .chat-input-row,
+            .chat-header, .chat-welcome, .msg-actions, .copy-btn, .toast,
+            .modal-overlay, .doc-view-overlay .doc-view-toolbar, #btnChat,
+            .quick-tags-bar {
+                display: none !important;
+            }
+            .page { max-width: 100%; padding: 0; }
+            .chat-section { box-shadow: none; border: none; border-radius: 0; }
+            .chat-messages {
+                height: auto !important;
+                overflow-y: visible;
+                padding: 0;
+                background: #fff;
+            }
+            .chat-messages .msg {
+                max-width: 100%;
+                box-shadow: none;
+                border: none;
+                page-break-inside: avoid;
+                animation: none;
+            }
+            .chat-messages .msg.user {
+                background: #f5f2ed;
+                color: var(--text);
+            }
+            .chat-messages .msg.ai { border: none; }
+            .summary-section { box-shadow: none; border: none; padding: 0; }
+            .rendered, .doc-page { font-size: 11pt; line-height: 1.8; }
+            h2, h3 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo"><span class="icon">📖</span> 小说阅读助手</a>
+        <div class="nav-links">
+            <a href="/" class="active">首页</a>
+            <a href="/history.html">分析历史</a>
+        </div>
+    </nav>
+
+    <div class="page">
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">📂</div>
+            <h3 id="uploadTitle">点击上传或拖拽小说文件</h3>
+            <p class="hint" id="uploadHint">上传后 AI 将自动提炼全书梗概与重要事件时间线</p>
+            <p class="formats">支持格式：TXT / PDF / DOCX / DOC · 最大 20MB</p>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.pdf,.docx,.doc">
+
+        <!-- Status Bar -->
+        <div class="status-bar" id="statusBar"></div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+            <button class="btn btn-primary" id="btnSummarize" disabled onclick="generateSummary()">
+                🧠 一键提炼梗概
+            </button>
+            <button class="btn btn-export" id="btnExport" style="display:none" onclick="viewNotes()">
+                📄 查看笔记
+            </button>
+            <span style="margin-left:auto;font-size:0.85rem;color:var(--text-muted);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" id="fileInfo"></span>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section" id="summarySection">
+            <div class="section-title">📖 阅读笔记</div>
+            <div class="rendered" id="summaryContent"></div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="chat-header">💬 自定义信息梳理</div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-welcome" id="chatWelcome">
+                    <p>上传小说并生成梗概后，在这里提出你的梳理需求</p>
+                    <p style="font-size:0.85rem;margin-top:0.4rem;color:var(--text-muted);">上传后将解锁下方快捷分析标签，一键深度拆解小说</p>
+                </div>
+            </div>
+            <div class="quick-tags-bar" id="quickTagsBar">
+                <div class="quick-tags-categories" id="quickTagsCategories"></div>
+                <div class="quick-tags-panel" id="quickTagsPanel"></div>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chatInput"
+                    placeholder="描述你想如何整理信息，如：以时间为线索梳理主角经历..."
+                    onkeydown="if(event.key==='Enter')sendChat()">
+                <button id="btnChat" onclick="sendChat()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Notes Modal -->
+    <div class="modal-overlay" id="notesModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="modalTitle">📖 阅读笔记</h2>
+                <button class="modal-close" onclick="closeNotes()">✕</button>
+            </div>
+            <div class="rendered" id="modalContent"></div>
+            <div class="modal-actions">
+                <button class="btn-download" onclick="downloadNotes()">📥 下载 Markdown</button>
+                <button class="btn-download" onclick="downloadDocx()" style="background:var(--primary);">📄 下载 Word</button>
+                <button class="btn-copy-all" onclick="copyAllNotes()">📋 复制全文</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document View Overlay -->
+    <div class="doc-view-overlay" id="docViewOverlay">
+        <div class="doc-view-toolbar">
+            <span class="doc-title" id="docViewTitle">📄 文档视图</span>
+            <button class="doc-toolbar-btn" onclick="copyDocContent()">📋 复制全文</button>
+            <button class="doc-toolbar-btn" onclick="downloadDocMd()">📥 下载 .md</button>
+            <button class="doc-toolbar-download" onclick="downloadDocx()">📄 下载 .docx</button>
+            <button class="doc-toolbar-close" onclick="closeDocView()">✕</button>
+        </div>
+        <div class="doc-page rendered" id="docPageContent"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'neutral',
+            themeVariables: {
+                fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+                fontSize: '13px',
+                primaryColor: '#eaf0f3',
+                primaryBorderColor: '#4f6d7a',
+                primaryTextColor: '#1e1b18',
+                lineColor: '#8c8276',
+                secondaryColor: '#fdf5ed',
+                tertiaryColor: '#faf9f6',
+            },
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+            sequence: { useMaxWidth: true },
+            gantt: { useMaxWidth: true },
+        });
+
+        // ── State ──
+        let sessionId = sessionStorage.getItem('session_id') || '';
+        let filename = sessionStorage.getItem('filename') || '';
+        let totalChars = sessionStorage.getItem('total_chars') || '';
+        let summaryMd = sessionStorage.getItem('summary_md') || '';
+        let chatMessages = JSON.parse(sessionStorage.getItem('chat_msgs') || '[]');
+
+        // ── Quick Tags Data ──
+        const quickTagsData = [
+            {
+                icon: '👤', label: '人物拆解',
+                tags: [
+                    { icon: '🎯', text: '拆解主角的人设信息、性格特征、身份背景和核心竞争力', query: '拆解主角的人设信息，包括：性格特征、身份背景、能力特长、核心信念和价值观' },
+                    { icon: '📈', text: '梳理主角的成长线：前后变化、发展阶段、关键转折', query: '以时间为线索，梳理主角的成长历程，分阶段描述其性格、能力和心境的前后变化，标注每个阶段的关键转折事件' },
+                    { icon: '💞', text: '分析主角与重要角色的情感羁绊和关系演变', query: '梳理主角与各个重要角色之间的情感羁绊，分析每段关系的发展演变过程和相互影响' },
+                ]
+            },
+            {
+                icon: '💕', label: 'CP情感线',
+                tags: [
+                    { icon: '💗', text: '梳理CP感情线的完整发展阶段', query: '梳理小说中的CP感情线，按时间顺序描述两人关系从初识、发展、波折到结局的完整演变过程' },
+                    { icon: '🔥', text: '分析CP之间的关键情感节点和名场面', query: '列出CP之间所有关键情感节点和高光名场面，分析每个场景对两人关系发展的推动作用' },
+                    { icon: '🫂', text: '解读CP双方的情感变化和双向奔赴', query: '分别从CP双方视角，分析两人在感情中的态度变化、付出与成长，解读双向奔赴的过程' },
+                ]
+            },
+            {
+                icon: '🔗', label: '关系纠葛',
+                tags: [
+                    { icon: '🕸️', text: '梳理全人物社交关系网络图谱', query: '梳理小说中所有人物的社交关系网络，包括：亲情、友情、爱情、敌对、利益关系，用分类方式呈现' },
+                    { icon: '⚔️', text: '分析人物之间的冲突关系及其演变', query: '分析小说中主要人物之间的冲突关系，包括冲突起因、升级过程、对剧情走向的影响以及最终结果' },
+                    { icon: '🤝', text: '梳理人物同盟与对抗阵营的格局变化', query: '梳理小说中的阵营划分和立场变化，分析人物同盟关系的形成、破裂和重组过程' },
+                ]
+            },
+            {
+                icon: '🎭', label: '剧情深度',
+                tags: [
+                    { icon: '🔮', text: '列出所有伏笔、暗线和回收情况', query: '系统梳理书中所有伏笔和暗线，标注每个伏笔的埋设位置、暗示内容和回收结局，分析伏笔设计的精妙之处' },
+                    { icon: '🔄', text: '梳理所有反转情节及铺垫逻辑', query: '按顺序列出书中所有反转情节，分析每次反转前的铺垫线索、反转力度以及对读者认知的冲击效果' },
+                    { icon: '🧠', text: '分析主要角色的行为动机和决策逻辑', query: '深入分析主要角色的行为动机、内心驱动力和关键决策背后的逻辑，解释"他们为什么这么做"' },
+                    { icon: '📐', text: '解析剧情结构和叙事技巧', query: '从叙事学角度分析小说的剧情结构（线性/倒叙/多线等），梳理视角切换、时间跳跃、信息控制等叙事技巧' },
+                ]
+            },
+            {
+                icon: '📖', label: '作者主题',
+                tags: [
+                    { icon: '🔑', text: '解读小说的核心主题和隐喻体系', query: '解读小说的核心主题思想，分析作者使用的隐喻、象征手法及其深层含义，梳理贯穿全文的意象体系' },
+                    { icon: '🌍', text: '分析小说映射的社会现实和时代背景', query: '分析小说如何映射社会现实，解读其中反映的时代背景、社会问题和作者的批判或思考立场' },
+                    { icon: '💡', text: '挖掘作者对人性的探讨和价值表达', query: '挖掘作者通过人物和情节所表达的人性思考，包括善恶观、自由意志、命运选择、道德困境等哲学命题' },
+                ]
+            },
+            {
+                icon: '💎', label: '细节彩蛋',
+                tags: [
+                    { icon: '🔍', text: '挖掘冷门细节和容易忽略的精彩描写', query: '挖掘书中容易被忽略但意味深长的冷门细节和精彩描写，解释这些细节对人物塑造或剧情暗示的作用' },
+                    { icon: '🥚', text: '找出隐藏彩蛋和作者的巧妙设计', query: '找出书中隐藏的彩蛋、前后呼应、谐音梗、致敬梗等作者巧妙设计的细节，分析其趣味性和深意' },
+                    { icon: '🧩', text: '发现容易被遗漏的伏笔和前后对照', query: '列出读者最容易遗漏的伏笔和前后呼应的细节，解释这些细节如何构成完整的故事闭环' },
+                ]
+            },
+        ];
+
+        let activeQuickTag = -1;
+
+        function renderQuickTags() {
+            const catDiv = document.getElementById('quickTagsCategories');
+            const panelDiv = document.getElementById('quickTagsPanel');
+
+            catDiv.innerHTML = quickTagsData.map((cat, i) =>
+                `<button class="cat-btn${i === activeQuickTag ? ' active' : ''}" onclick="toggleQuickTag(${i})">
+                    <span class="cat-icon">${cat.icon}</span>${cat.label}
+                </button>`
+            ).join('');
+
+            if (activeQuickTag >= 0) {
+                const cat = quickTagsData[activeQuickTag];
+                panelDiv.innerHTML = cat.tags.map(t =>
+                    `<span class="tag-chip" onclick="setQuery('${t.query.replace(/'/g, "\\'")}'); sendChat();" title="${t.text}">
+                        ${t.icon} ${t.text}<span class="chip-arrow">→</span>
+                    </span>`
+                ).join('');
+                panelDiv.classList.add('show');
+            } else {
+                panelDiv.classList.remove('show');
+            }
+        }
+
+        function toggleQuickTag(index) {
+            activeQuickTag = (activeQuickTag === index) ? -1 : index;
+            renderQuickTags();
+        }
+
+        // Init quick tags on load
+        renderQuickTags();
+
+        // ── Toast ──
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        // ── Init from saved state ──
+        if (sessionId && filename) {
+            restoreState();
+        }
+
+        function restoreState() {
+            document.getElementById('uploadZone').classList.add('uploaded');
+            document.getElementById('uploadTitle').textContent = '📄 ' + filename;
+            document.getElementById('uploadHint').textContent = '字数: ' + totalChars;
+            document.getElementById('fileInfo').textContent = '全文已加载';
+            document.getElementById('btnSummarize').disabled = false;
+            document.getElementById('btnExport').style.display = 'inline-flex';
+            updateChatWelcome();
+
+            if (summaryMd) {
+                document.getElementById('summarySection').classList.add('visible');
+                document.getElementById('summaryContent').innerHTML = renderMarkdown(summaryMd);
+            }
+
+            renderChatHistory();
+        }
+
+        function updateChatWelcome() {
+            const w = document.getElementById('chatWelcome');
+            if (summaryMd) {
+                w.innerHTML = '<p>已生成「' + escapeHtml(filename) + '」的阅读笔记。</p>' +
+                    '<p style="font-size:0.85rem;margin-top:0.4rem;color:var(--text-muted);">点击下方标签快速分析，或直接在输入框描述你想梳理的角度</p>';
+            } else {
+                w.innerHTML = '<p>上传小说并生成梗概后，在这里提出你的梳理需求</p>' +
+                    '<p style="font-size:0.85rem;margin-top:0.4rem;color:var(--text-muted);">上传后将解锁下方快捷分析标签，一键深度拆解小说</p>';
+            }
+        }
+
+        // ── File Upload ──
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const f = e.dataTransfer.files[0];
+            if (f) uploadFile(f);
+        });
+        fileInput.addEventListener('change', () => {
+            const f = fileInput.files[0];
+            if (f) uploadFile(f);
+            fileInput.value = '';
+        });
+
+        async function uploadFile(file) {
+            const allowed = ['.txt', '.pdf', '.docx', '.doc'];
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            if (!allowed.includes(ext)) {
+                showStatus('error', '不支持的文件格式（' + ext + '），请上传 TXT / PDF / DOCX / DOC 文件');
+                return;
+            }
+
+            document.getElementById('uploadTitle').textContent = '正在解析: ' + file.name;
+            showStatus('loading', '⏳ 正在上传并解析文件...');
+
+            const fd = new FormData();
+            fd.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || '上传失败');
+
+                sessionId = data.session_id;
+                filename = data.filename;
+                totalChars = data.total_chars;
+                summaryMd = '';
+                chatMessages = [];
+
+                sessionStorage.setItem('session_id', sessionId);
+                sessionStorage.setItem('filename', filename);
+                sessionStorage.setItem('total_chars', totalChars);
+                sessionStorage.setItem('summary_md', '');
+                sessionStorage.setItem('chat_msgs', '[]');
+
+                uploadZone.classList.add('uploaded');
+                document.getElementById('uploadTitle').textContent = '📄 ' + filename;
+                document.getElementById('uploadHint').textContent = '字数: ' + totalChars;
+                document.getElementById('fileInfo').textContent = '全文已加载';
+                document.getElementById('btnSummarize').disabled = false;
+                document.getElementById('btnExport').style.display = 'inline-flex';
+                document.getElementById('summarySection').classList.remove('visible');
+                document.getElementById('summaryContent').innerHTML = '';
+                document.getElementById('chatMessages').innerHTML = '';
+                const welDiv = document.createElement('div');
+                welDiv.className = 'chat-welcome';
+                welDiv.id = 'chatWelcome';
+                document.getElementById('chatMessages').appendChild(welDiv);
+                updateChatWelcome();
+                showStatus('success', '✅ 解析成功！' + file.name + ' · ' + totalChars + '字');
+
+            } catch (err) {
+                showStatus('error', '❌ ' + err.message);
+                document.getElementById('uploadTitle').textContent = '点击上传或拖拽小说文件';
+            }
+        }
+
+        function showStatus(type, msg) {
+            const bar = document.getElementById('statusBar');
+            bar.className = 'status-bar show ' + type;
+            bar.textContent = msg;
+        }
+
+        // ── Summary Generation ──
+        async function generateSummary() {
+            if (!sessionId) return;
+
+            const btn = document.getElementById('btnSummarize');
+            const content = document.getElementById('summaryContent');
+            const section = document.getElementById('summarySection');
+
+            btn.disabled = true;
+            btn.textContent = '⏳ AI 正在分析...';
+            section.classList.add('visible');
+            content.innerHTML = '<div class="loading-row"><span class="spinner"></span> AI 正在梳理主线剧情与重要事件时间线...</div>';
+
+            try {
+                const res = await fetch('/api/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId }),
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || '请求失败');
+                }
+
+                content.innerHTML = '';
+                let md = '';
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buf = '';
+                let finished = false;
+
+                while (!finished) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buf += decoder.decode(value, { stream: true });
+                    const lines = buf.split('\n');
+                    buf = lines.pop() || '';
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const d = line.slice(6);
+                            if (d === '[DONE]') { finished = true; break; }
+                            if (d.startsWith('[ERROR]')) {
+                                content.innerHTML = '<p style="color:#c46666">❌ ' + escapeHtml(d.slice(8)) + '</p>';
+                                finished = true; break;
+                            }
+                            md += d.replace(/\\n/g, '\n').replace(/\\\\/g, '\\');
+                            content.innerHTML = renderMarkdown(md);
+                        }
+                    }
+                }
+
+                summaryMd = md;
+                sessionStorage.setItem('summary_md', md);
+                updateChatWelcome();
+                saveToHistory();
+                renderMermaidDiagrams(document.getElementById('summaryContent'));
+
+            } catch (err) {
+                content.innerHTML = '<p style="color:#c46666">❌ ' + err.message + '</p>';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🧠 一键提炼梗概';
+            }
+        }
+
+        // ── Chat ──
+        function setQuery(text) {
+            document.getElementById('chatInput').value = text;
+            document.getElementById('chatInput').focus();
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            if (!sessionId) {
+                addMsg('ai', '请先上传小说文件后再提问。');
+                return;
+            }
+
+            const welcome = document.getElementById('chatWelcome');
+            if (welcome) welcome.style.display = 'none';
+
+            addMsg('user', query);
+            chatMessages.push({ role: 'user', content: query });
+            input.value = '';
+            document.getElementById('btnChat').disabled = true;
+            input.disabled = true;
+
+            const msgs = document.getElementById('chatMessages');
+            const loadDiv = document.createElement('div');
+            loadDiv.className = 'loading-row';
+            loadDiv.innerHTML = '<span class="spinner"></span> AI 正在根据你的要求梳理原文...';
+            loadDiv.id = 'chatLoading';
+            msgs.appendChild(loadDiv);
+            msgs.scrollTop = msgs.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId, query }),
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || '请求失败');
+                }
+
+                document.getElementById('chatLoading')?.remove();
+
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'msg ai';
+                aiDiv.innerHTML = '<div class="msg-label"><span>🤖 OmniReader</span><div style="display:flex;gap:4px;"><button class="copy-btn" title="复制此回复">📋 复制</button><button class="copy-btn doc-view-btn" title="以文档格式查看" style="display:none;">📄 文档视图</button></div></div><div class="rendered"></div>';
+                msgs.appendChild(aiDiv);
+                const rendered = aiDiv.querySelector('.rendered');
+                const copyBtn = aiDiv.querySelector('.copy-btn');
+                const docViewBtn = aiDiv.querySelector('.doc-view-btn');
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buf = '';
+                let answer = '';
+                let finished = false;
+
+                while (!finished) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buf += decoder.decode(value, { stream: true });
+                    const lines = buf.split('\n');
+                    buf = lines.pop() || '';
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const d = line.slice(6);
+                            if (d === '[DONE]') { finished = true; break; }
+                            if (d.startsWith('[ERROR]')) {
+                                rendered.innerHTML = '<p style="color:#c46666">❌ ' + escapeHtml(d.slice(8)) + '</p>';
+                                finished = true; break;
+                            }
+                            answer += d.replace(/\\n/g, '\n').replace(/\\\\/g, '\\');
+                            rendered.innerHTML = renderMarkdown(answer);
+                            msgs.scrollTop = msgs.scrollHeight;
+                        }
+                    }
+                }
+
+                // Wire up copy button
+                const finalAnswer = answer;
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(finalAnswer).then(() => {
+                        copyBtn.textContent = '✓ 已复制';
+                        copyBtn.classList.add('copied');
+                        setTimeout(() => { copyBtn.textContent = '📋 复制'; copyBtn.classList.remove('copied'); }, 2000);
+                    });
+                });
+
+                // Wire up document view button
+                docViewBtn.style.display = 'inline-flex';
+                docViewBtn.addEventListener('click', () => {
+                    openDocView(finalAnswer, extractDocTitle(finalAnswer));
+                });
+
+                chatMessages.push({ role: 'ai', content: answer });
+                sessionStorage.setItem('chat_msgs', JSON.stringify(chatMessages));
+                saveToHistory();
+                renderMermaidDiagrams(aiDiv.querySelector('.rendered'));
+
+            } catch (err) {
+                document.getElementById('chatLoading')?.remove();
+                addMsg('ai', '❌ ' + err.message);
+                chatMessages.push({ role: 'ai', content: '❌ ' + err.message });
+            } finally {
+                document.getElementById('btnChat').disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        function addMsg(role, text) {
+            const msgs = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'msg ' + role;
+            if (role === 'ai') {
+                const cleanText = text.replace(/^❌\s*/, '');
+                const isError = text.startsWith('❌');
+                div.innerHTML = '<div class="msg-label"><span>🤖 OmniReader</span>' +
+                    (isError ? '' : '<div style="display:flex;gap:4px;"><button class="copy-btn" title="复制此回复">📋 复制</button><button class="copy-btn doc-view-btn" title="以文档格式查看">📄 文档视图</button></div>') +
+                    '</div><div class="rendered">' + renderMarkdown(cleanText) + '</div>';
+                msgs.appendChild(div);
+
+                const copyBtn = div.querySelector('.copy-btn');
+                const docBtn = div.querySelector('.doc-view-btn');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', () => {
+                        navigator.clipboard.writeText(text).then(() => {
+                            copyBtn.textContent = '✓ 已复制';
+                            copyBtn.classList.add('copied');
+                            setTimeout(() => { copyBtn.textContent = '📋 复制'; copyBtn.classList.remove('copied'); }, 2000);
+                        });
+                    });
+                }
+                if (docBtn) {
+                    docBtn.addEventListener('click', () => {
+                        openDocView(text, extractDocTitle(text));
+                    });
+                }
+            } else {
+                div.textContent = text;
+            }
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function renderChatHistory() {
+            const msgs = document.getElementById('chatMessages');
+            if (chatMessages.length === 0) return;
+            const welcome = document.getElementById('chatWelcome');
+            if (welcome) welcome.style.display = 'none';
+            for (const m of chatMessages) {
+                addMsg(m.role, m.content);
+            }
+        }
+
+        // ── Markdown to HTML (enhanced with visual components) ──
+        function renderMarkdown(md) {
+            if (!md || !md.trim()) return '';
+
+            // ── Step 0: Strip [DONE] tokens ──
+            md = md.replace(/\[DONE\]/g, '');
+
+            const lines = md.split('\n');
+            let html = '';
+            let i = 0;
+
+            // State
+            let codeBlockBuf = [];
+            let inCode = false;
+            let codeLang = '';
+            let tableRows = [];
+            let inTable = false;
+            let listItems = [];
+            let inList = false;
+            let listType = ''; // 'ul' or 'ol'
+            let paraLines = [];
+
+            function flushParagraph() {
+                if (paraLines.length === 0) return;
+                const text = paraLines.join('<br>');
+                html += '<p>' + processInlines(text) + '</p>\n';
+                paraLines = [];
+            }
+
+            function flushList() {
+                if (listItems.length === 0) return;
+                const tag = listType;
+                html += '<' + tag + '>\n';
+                for (const item of listItems) {
+                    html += '<li>' + processInlines(item) + '</li>\n';
+                }
+                html += '</' + tag + '>\n';
+                listItems = [];
+                inList = false;
+            }
+
+            function flushTable() {
+                if (tableRows.length === 0) return;
+                // Detect if second row is a separator (|---|---|)
+                let headerRow = tableRows[0];
+                let bodyRows = tableRows.slice(1);
+                if (bodyRows.length > 0 && /^[\s|:\-]+$/.test(bodyRows[0].replace(/\|/g, '').trim())) {
+                    // Has header separator
+                    bodyRows = bodyRows.slice(1);
+                } else if (tableRows.length === 1) {
+                    // Only one row - treat as body only
+                    bodyRows = [headerRow];
+                    headerRow = null;
+                }
+
+                html += '<table>\n';
+                if (headerRow) {
+                    html += '<thead><tr>\n';
+                    const cells = splitTableRow(headerRow);
+                    for (const cell of cells) {
+                        html += '<th>' + processInlines(cell.trim()) + '</th>\n';
+                    }
+                    html += '</tr></thead>\n';
+                }
+                html += '<tbody>\n';
+                for (const row of bodyRows) {
+                    const cells = splitTableRow(row);
+                    html += '<tr>\n';
+                    for (const cell of cells) {
+                        html += '<td>' + processInlines(cell.trim()) + '</td>\n';
+                    }
+                    html += '</tr>\n';
+                }
+                html += '</tbody></table>\n';
+                tableRows = [];
+                inTable = false;
+            }
+
+            function splitTableRow(line) {
+                // Split by | but respect content
+                let s = line.trim();
+                if (s.startsWith('|')) s = s.slice(1);
+                if (s.endsWith('|')) s = s.slice(0, -1);
+                return s.split('|');
+            }
+
+            // Check if a line could be a table row
+            function isTableRow(line) {
+                return line.trim().startsWith('|') && line.trim().endsWith('|') && line.indexOf('|') !== line.lastIndexOf('|');
+            }
+
+            // Detect callout type from blockquote content
+            function detectCalloutType(text) {
+                if (/\b(注意|警告|⚠|🚫|错误|危险|异常)\b/.test(text)) return 'warning';
+                if (/\b(重点|关键|📌|核心|🔑|重要|阶段|主线|看点)\b/.test(text)) return 'highlight';
+                if (/\b(提示|💡|建议|小贴士|技巧|延伸|推荐|探索|指引)\b/.test(text)) return 'tip';
+                if (/\b(小结|发现|总结|🔍|分析维度|梳理维度|阅读指引)\b/.test(text)) return 'info';
+                return 'info';
+            }
+
+            while (i < lines.length) {
+                const raw = lines[i];
+                const trimmed = raw.trim();
+
+                // ── Code blocks ──
+                if (trimmed.startsWith('```')) {
+                    if (!inCode) {
+                        flushParagraph(); flushList(); flushTable();
+                        codeLang = trimmed.slice(3).trim().toLowerCase();
+                        inCode = true;
+                        codeBlockBuf = [];
+                    } else {
+                        inCode = false;
+                        const code = codeBlockBuf.join('\n');
+                        if (codeLang === 'mermaid') {
+                            const id = 'mermaid-' + Math.random().toString(36).slice(2, 10);
+                            html += '<div class="mermaid-container"><div class="mermaid" id="' + id + '">' + code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div></div>\n';
+                        } else {
+                            const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            html += '<pre><code>' + escaped + '</code></pre>\n';
+                        }
+                        codeBlockBuf = [];
+                    }
+                    i++; continue;
+                }
+                if (inCode) {
+                    codeBlockBuf.push(raw);
+                    i++; continue;
+                }
+
+                // ── Table rows ──
+                if (isTableRow(trimmed)) {
+                    flushParagraph(); flushList();
+                    if (!inTable) inTable = true;
+                    tableRows.push(trimmed);
+                    // Peek: if next line is NOT a table row, flush the table
+                    if (i + 1 >= lines.length || !isTableRow(lines[i + 1].trim())) {
+                        flushTable();
+                    }
+                    i++; continue;
+                }
+
+                // ── Empty line ──
+                if (trimmed === '') {
+                    flushParagraph(); flushList(); flushTable();
+                    i++; continue;
+                }
+
+                // ── Headings ──
+                const hMatch = trimmed.match(/^(#{1,4})\s+(.+)/);
+                if (hMatch && !trimmed.startsWith('>')) {
+                    flushParagraph(); flushList(); flushTable();
+                    const level = hMatch[1].length;
+                    const text = hMatch[2];
+                    html += '<h' + level + '>' + processInlines(text) + '</h' + level + '>\n';
+                    i++; continue;
+                }
+
+                // ── Horizontal rule ──
+                if (/^-{3,}$/.test(trimmed) || /^\*{3,}$/.test(trimmed)) {
+                    flushParagraph(); flushList(); flushTable();
+                    html += '<hr>\n';
+                    i++; continue;
+                }
+
+                // ── Blockquotes (multi-line, with recursive inner markdown rendering) ──
+                if (trimmed.startsWith('>')) {
+                    flushParagraph(); flushList(); flushTable();
+                    const bqLines = [];
+                    while (i < lines.length && lines[i].trim().startsWith('>')) {
+                        bqLines.push(lines[i].trim().replace(/^>\s?/, ''));
+                        i++;
+                    }
+                    const bqRaw = bqLines.join('\n');
+                    const bqRendered = renderMarkdown(bqRaw);
+                    const cType = detectCalloutType(bqRaw);
+                    const iconMap = { warning: '⚠️', highlight: '📌', tip: '💡', info: '📖' };
+                    html += '<div class="callout ' + cType + '"><span class="callout-icon">' + iconMap[cType] + '</span><div class="callout-body">' + bqRendered + '</div></div>\n';
+                    continue;
+                }
+
+                // ── Unordered list ──
+                const ulMatch = trimmed.match(/^-\s+(.+)/);
+                if (ulMatch) {
+                    flushParagraph(); flushTable();
+                    if (inList && listType !== 'ul') flushList();
+                    inList = true;
+                    listType = 'ul';
+                    listItems.push(ulMatch[1]);
+                    i++; continue;
+                }
+
+                // ── Ordered list ──
+                const olMatch = trimmed.match(/^\d+[.)]\s+(.+)/);
+                if (olMatch) {
+                    flushParagraph(); flushTable();
+                    if (inList && listType !== 'ol') flushList();
+                    inList = true;
+                    listType = 'ol';
+                    listItems.push(olMatch[1]);
+                    i++; continue;
+                }
+
+                // ── Regular paragraph text ──
+                flushList(); flushTable();
+                paraLines.push(trimmed);
+                i++;
+            }
+
+            // Final flush
+            flushList();
+            flushTable();
+            flushParagraph();
+
+            return html;
+        }
+
+        // ── Inline element processing ──
+        function processInlines(text) {
+            if (!text) return '';
+            // Escape HTML
+            let html = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // Inline code (`...`)
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // Bold + italic (***...***)
+            html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+
+            // Bold (**...**)
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+            // Italic (*...*)
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+            // Images
+            html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2" style="max-width:100%;border-radius:8px;margin:0.5rem 0">');
+
+            // Links
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+            return html;
+        }
+
+        function extractDocTitle(md) {
+            const h1Match = md.match(/^#\s+(.+)/m);
+            if (h1Match) return h1Match[1].replace(/\*\*/g, '');
+            const h2Match = md.match(/^##\s+(.+)/m);
+            if (h2Match) return h2Match[1].replace(/\*\*/g, '');
+            return '阅读笔记';
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ── Mermaid Diagram Rendering ──
+        let mermaidRenderQueue = [];
+        let mermaidRenderTimer = null;
+
+        async function renderMermaidDiagrams(container) {
+            const mermaidEls = container.querySelectorAll ? container.querySelectorAll('.mermaid:not([data-processed])') : [];
+            for (const el of mermaidEls) {
+                try {
+                    const id = el.id;
+                    const graphDefinition = el.textContent
+                        .replace(/&amp;/g, '&')
+                        .replace(/&lt;/g, '<')
+                        .replace(/&gt;/g, '>');
+                    el.setAttribute('data-processed', 'true');
+                    const { svg } = await mermaid.render(id + '-svg', graphDefinition);
+                    el.innerHTML = svg;
+                    el.classList.add('rendered');
+                } catch (e) {
+                    console.error('Mermaid render error:', e);
+                    el.innerHTML = '<div class="mermaid-error">图表渲染失败，请检查语法</div>';
+                    el.classList.add('rendered');
+                }
+            }
+        }
+
+        function scheduleMermaidRender(container) {
+            if (mermaidRenderTimer) clearTimeout(mermaidRenderTimer);
+            mermaidRenderTimer = setTimeout(() => {
+                renderMermaidDiagrams(container);
+            }, 300);
+        }
+
+        // ── Document View Mode ──
+        let currentDocContent = '';
+        let currentDocTitle = '';
+
+        function openDocView(mdContent, title) {
+            currentDocContent = mdContent;
+            currentDocTitle = title || '阅读笔记';
+            document.getElementById('docViewTitle').textContent = '📄 ' + currentDocTitle;
+            document.getElementById('docPageContent').innerHTML = renderMarkdown(mdContent);
+            renderMermaidDiagrams(document.getElementById('docPageContent'));
+            document.getElementById('docViewOverlay').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDocView() {
+            document.getElementById('docViewOverlay').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function copyDocContent() {
+            navigator.clipboard.writeText(currentDocContent).then(() => {
+                showToast('✅ 已复制全文到剪贴板');
+            }).catch(() => {
+                showToast('⚠ 复制失败，请手动复制');
+            });
+        }
+
+        function downloadDocMd() {
+            const blob = new Blob([currentDocContent], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = (currentDocTitle || '文档').replace(/[\\/:*?"<>|]/g, '_');
+            a.href = url;
+            a.download = safeName + '.md';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('✅ 已下载 Markdown 文件');
+        }
+
+        async function downloadDocx() {
+            if (!sessionId) {
+                showToast('⚠ 请先上传小说文件');
+                return;
+            }
+
+            showToast('⏳ 正在生成 Word 文档...');
+
+            try {
+                const res = await fetch('/api/export-docx', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        summary_md: summaryMd,
+                        chat_messages: chatMessages,
+                    }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || '导出失败');
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const safeName = (filename || '未命名').replace(/\.\w+$/, '').replace(/[\\/:*?"<>|]/g, '_');
+                a.href = url;
+                a.download = safeName + '_阅读笔记.docx';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('✅ 已下载 Word 文档');
+            } catch (err) {
+                showToast('❌ ' + err.message);
+            }
+        }
+
+        // ── Doc view overlay click-outside and ESC ──
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('docViewOverlay').classList.contains('show')) {
+                    closeDocView();
+                } else if (document.getElementById('notesModal').classList.contains('show')) {
+                    closeNotes();
+                }
+            }
+        });
+
+        document.getElementById('docViewOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeDocView();
+        });
+
+        // ── View Notes ──
+        function buildNotesMd() {
+            const fname = (filename || '未命名').replace(/\.\w+$/, '');
+            let md = '# ' + fname + ' 阅读笔记\n\n> 由小说阅读助手生成\n\n';
+            md += '## 故事梗概与时间线\n\n' + (summaryMd || '(尚未生成)') + '\n\n';
+            md += '## 自定义信息梳理记录\n\n';
+            for (const m of chatMessages) {
+                if (m.role === 'user') md += '**Q:** ' + m.content + '\n\n';
+                else md += '**OmniReader:** ' + m.content + '\n\n';
+            }
+            return { md, fname };
+        }
+
+        function viewNotes() {
+            const { md } = buildNotesMd();
+            document.getElementById('modalTitle').textContent = '📖 ' + (filename || '未命名') + ' 阅读笔记';
+            document.getElementById('modalContent').innerHTML = renderMarkdown(md);
+            renderMermaidDiagrams(document.getElementById('modalContent'));
+            document.getElementById('notesModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNotes() {
+            document.getElementById('notesModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function downloadNotes() {
+            const { md, fname } = buildNotesMd();
+            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fname + '_阅读笔记.md';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('✅ 已下载 Markdown 文件');
+        }
+
+        function copyAllNotes() {
+            const { md } = buildNotesMd();
+            navigator.clipboard.writeText(md).then(() => {
+                showToast('✅ 已复制全部笔记到剪贴板');
+            }).catch(() => {
+                showToast('⚠ 复制失败，请手动复制');
+            });
+        }
+
+        document.getElementById('notesModal').addEventListener('click', function(e) {
+            if (e.target === this) closeNotes();
+        });
+
+        // ── History ──
+        function saveToHistory() {
+            const records = JSON.parse(localStorage.getItem('novel_history') || '[]');
+            const idx = records.findIndex(r => r.filename === filename);
+            const rec = {
+                filename: filename || '未知',
+                summary: (summaryMd || '').slice(0, 300),
+                chatCount: chatMessages.length,
+                date: new Date().toLocaleString('zh-CN'),
+                chars: totalChars || '未知',
+            };
+            if (idx >= 0) records[idx] = rec;
+            else { records.unshift(rec); if (records.length > 20) records.pop(); }
+            localStorage.setItem('novel_history', JSON.stringify(records));
+        }
+    </script>
+</body>
+</html>

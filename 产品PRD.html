@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小说阅读助手 - PRD v0.1 (MVP)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f5f7fb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #1e293b;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 2rem 2rem 3rem;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.3px;
+        }
+        .meta {
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            margin: 1rem 0 2rem;
+            color: #475569;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+        }
+        .meta strong {
+            color: #0f172a;
+        }
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #e2e8f0;
+            color: #0f172a;
+        }
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1.25rem 0 0.75rem;
+            color: #1e293b;
+        }
+        .badge {
+            background-color: #eef2ff;
+            color: #1e40af;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+            font-size: 0.9rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        th {
+            background-color: #f1f5f9;
+            text-align: left;
+            padding: 12px 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        .priority-P0 {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+        .priority-P1 {
+            background-color: #fff3e3;
+            color: #b45309;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+        .priority-P2 {
+            background-color: #e6f7e6;
+            color: #2e6b2f;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+        ul, ol {
+            margin: 0.75rem 0 0.75rem 1.8rem;
+        }
+        li {
+            margin: 0.35rem 0;
+        }
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+        }
+        .checklist li::before {
+            content: "☐ ";
+            font-size: 1rem;
+            color: #3b82f6;
+            margin-right: 0.5rem;
+        }
+        .risk-box {
+            background-color: #fef9e3;
+            border-left: 5px solid #eab308;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            margin: 1.5rem 0;
+        }
+        .prompt-code {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 1rem 0;
+        }
+        .flow-step {
+            background: #f8fafc;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin: 0.5rem 0;
+            font-family: monospace;
+            border-left: 3px solid #3b82f6;
+        }
+        hr {
+            margin: 1.5rem 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 2rem;
+        }
+        @media (max-width: 700px) {
+            .container {
+                padding: 1.2rem;
+            }
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            th {
+                display: none;
+            }
+            td {
+                display: block;
+                padding: 0.75rem;
+                border-bottom: none;
+                position: relative;
+            }
+            td:before {
+                content: attr(data-label);
+                font-weight: 700;
+                display: inline-block;
+                width: 120px;
+            }
+            table tr {
+                border-bottom: 1px solid #ddd;
+                margin-bottom: 1rem;
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📖 小说阅读助手 · PRD v0.1</h1>
+    <div class="meta">
+        <strong>版本</strong> v0.1 (MVP) &nbsp;|&nbsp; 
+        <strong>作者</strong> AI 产品经理 &nbsp;|&nbsp; 
+        <strong>创建日期</strong> 2026-05-09 &nbsp;|&nbsp;
+        <strong>项目周期</strong> 4 周
+    </div>
+
+    <!-- 1. 产品概述 -->
+    <h2>1. 产品概述</h2>
+    <ul>
+        <li><strong>产品名称</strong>：小说阅读助手</li>
+        <li><strong>产品定位</strong>：一款面向小说爱好者的 AI 轻量阅读伴侣，帮助读者在拿到新书的第一时间快速掌握全书脉络，并按自己的兴趣线重新梳理故事信息。</li>
+        <li><strong>一句话产品介绍</strong>：上传小说文本，AI 秒懂全书梗概；还能按你的脑洞（时间线、人物关系、关键事件）重新整理小说内容。</li>
+        <li><strong>核心价值</strong>：
+            <ul>
+                <li>⏱️ <strong>极速入门</strong>：5 分钟内了解故事主线与核心冲突，告别“啃不完”的焦虑。</li>
+                <li>🧠 <strong>深度定制</strong>：根据自定义逻辑线（比如“只追踪反派的所有出场”“按时间梳理主角成长”）自动生成专属笔记。</li>
+                <li>🎯 <strong>降低门槛</strong>：无需手动摘录，AI 为你提取关键信息，保留阅读的乐趣和深度。</li>
+            </ul>
+        </li>
+        <li><strong>适用场景</strong>：
+            <ul>
+                <li>📖 拿到一本新小说（热门网文/经典名著）的第一天，想快速判断是否值得精读。</li>
+                <li>🚇 通勤/排队时，想用 10 分钟回顾小说前半部分的核心事件。</li>
+                <li>✍️ 写书评或读书笔记前，需要按特定逻辑（人物心路历程、斗争线索）整理素材。</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 2. 目标用户与痛点 -->
+    <h2>2. 目标用户与痛点</h2>
+    <ul>
+        <li><strong>目标用户画像</strong>：<br>
+        “小月”，23 岁，大学生/职场新人。每月阅读 3-5 本小说（偏爱悬疑、科幻、经典文学）。经常在豆瓣/微信读书上标记“想读”，但实际完整读完的不足一半。遇到情节复杂的小说（如《百年孤独》《盗梦空间》同人），经常被人物关系和时间线劝退。希望借助 AI 提高消化效率，同时保留个人探索乐趣。</li>
+        <li><strong>使用场景</strong>：
+            <ol>
+                <li>下载了一本热门小说 txt，迫不及待想知道故事大概和结局，但没耐心逐章阅读。</li>
+                <li>读完前三章后有点混乱，希望 AI 帮忙“按时间顺序整理已出场人物和各自目的”。</li>
+                <li>想分析一部小说里“所有计谋与反转”，手动翻找太累，期望 AI 按条件抽取。</li>
+            </ol>
+        </li>
+        <li><strong>用户核心痛点</strong>（痛点描述公式）：<br>
+        <em>当用户处于【拿到新小说想快速了解内容、或者需要按复杂逻辑线梳理信息】时，因为【生活节奏快、碎片时间有限，且手动整理情节/人物关系费时费力】，导致【阅读热情被消耗，容易弃书，或者读完以后无法形成结构化的理解】，现有方案【普通书评/故事梗概网站/手动笔记】存在【书评视角单一、无法响应个性化的问题；手动整理效率极低】的缺陷。</em></li>
+        <li><strong>现有解决方案的不足</strong>：
+            <ul>
+                <li><strong>豆瓣/百科梗概</strong>：只有固定摘要，不能针对某个伏笔、某条副线进行追问。</li>
+                <li><strong>自己记笔记</strong>：边读边记太打断沉浸感，后期检索困难。</li>
+                <li><strong>普通 AI 总结工具</strong>：只给干巴巴的摘要，没有交互式剧情梳理能力。</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 3. 产品目标 SMART -->
+    <h2>3. 产品目标（SMART）</h2>
+    <ul>
+        <li><strong>功能目标</strong>：MVP 版本支持上传 <code>.txt</code> 文件（≤2MB），并能稳定生成“故事梗概（含主要人物+核心冲突）”和“一次自定义逻辑梳理”。连续测试 5 本不同类型小说（字数 5000~20000 字片段），成功率 ≥ 80%。</li>
+        <li><strong>体验目标</strong>：用户从打开页面到完成第一次“小说概览”输出，总操作步骤 ≤ 3 步，平均耗时 ≤ 15 秒（不含 AI 生成时间）。AI 流式响应时前端给予清晰加载动画。</li>
+        <li><strong>技术目标</strong>：大模型 API 单次请求 < 12 秒内输出首字，token 消耗控制在平均每本小说 ≤ 4000 tokens（输入+输出），使用文本截断（取前 6000 字）保证成本可控。</li>
+        <li><strong>展示目标</strong>：在最终演示时，现场上传一个大家熟悉的小说片段（如《三体》前两章），分别展示① 生成故事梗概+主要人物清单；② 输入自定义指令：“按时间顺序列出叶文洁的关键决定”，并获得符合原文逻辑的答案。</li>
+    </ul>
+
+    <!-- 4. 功能需求（表格） -->
+    <h2>4. 功能需求</h2>
+    <table>
+        <thead>
+            <tr><th>功能名称</th><th>功能描述</th><th>用户输入</th><th>AI/系统处理逻辑</th><th>输出结果</th><th>优先级</th><th>验收标准</th></tr>
+        </thead>
+        <tbody>
+            <tr><td data-label="功能名称">1. 上传与解析小说</td><td data-label="功能描述">用户上传本地的 .txt 文件，系统提取文本内容。</td><td data-label="用户输入">点击上传，选择本地 .txt 小说文件。</td><td data-label="AI/系统处理逻辑">1.接收文件<br>2.校验大小(≤2MB)和格式(.txt)<br>3.读取文本，清洗无效字符<br>4.截断过长文本(保留前6000字)<br>5.将文本存入会话变量。</td><td data-label="输出结果">提示“解析成功，小说已就绪”，显示书名和字数摘要。</td><td data-label="优先级"><span class="priority-P0">P0</span></td><td data-label="验收标准">- 支持纯文本 .txt，≤2MB。<br>- 文件格式错误或过大时给出明确错误提示。<br>- 解析完成后可点击“生成梗概”。</td></tr>
+            <tr><td data-label="功能名称">2. 智能故事梗概 & 人物速览</td><td data-label="功能描述">AI 生成小说主要内容、核心冲突以及主要人物及其简介。</td><td data-label="用户输入">上传后点击“一键提炼梗概”。</td><td data-label="AI/系统处理逻辑">调用 Prompt A（高级书评人+文学编辑），输入截断后的文本。按结构化格式输出。</td><td data-label="输出结果">结构化区域展示：<br>• 一句话故事<br>• 完整梗概（200字内）<br>• 主要人物列表（3~6位+简要角色作用）。</td><td data-label="优先级"><span class="priority-P0">P0</span></td><td data-label="验收标准">- 输出不是原文复制，而是有逻辑重组的摘要。<br>- 人物列表与小说实际匹配，简介正确。<br>- 内容不涉及外界评价，保持中立。</td></tr>
+            <tr><td data-label="功能名称">3. 自定义逻辑线整理</td><td data-label="功能描述">用户输入任意关于故事情节、时间线、人物关系等的指令，AI 根据小说文本重新组织信息回答。</td><td data-label="用户输入">文本输入框，例如：“按时间顺序列出所有关键反转事件”或者“描绘女主角的心理变化轨迹”。</td><td data-label="AI/系统处理逻辑">1.接收用户query + 小说文本片段。<br>2.调用 Prompt B（智能叙事助理）。<br>3.要求模型严格遵循指令，只依据提供的文本回答。<br>4.对于模糊指令进行友好反问。</td><td data-label="输出结果">动态生成针对性的回答：列表/时间轴/段落。</td><td data-label="优先级"><span class="priority-P0">P0</span></td><td data-label="验收标准">- 体现强交互和非固定模板。<br>- 对如“梳理秦可卿真实身份”等原文有依据的指令能有效抽取。<br>- 对无法回答的内容明确告知未找到信息。</td></tr>
+            <tr><td data-label="功能名称">4. 复制/导出笔记（简报）</td><td data-label="功能描述">将梗概+人物+最新一次自定义结果导出为纯文本/Markdown。</td><td data-label="用户输入">点击“导出阅读笔记”按钮。</td><td data-label="AI/系统处理逻辑">前端将当前展示的内容拼接为 markdown 格式，触发下载 .md 文件。</td><td data-label="输出结果">下载文件：小说名_阅读笔记.md</td><td data-label="优先级"><span class="priority-P1">P1</span></td><td data-label="验收标准">- 导出的文件能用记事本或 Typora 打开格式整洁。<br>- 内容包含当天生成的所有 AI 分析结果。</td></tr>
+            <tr><td data-label="功能名称">5. 分析历史（本地缓存）</td><td data-label="功能描述">保存最近3条分析记录，便于快速回顾。</td><td data-label="用户输入">无，自动记录。</td><td data-label="AI/系统处理逻辑">利用 localStorage 存储上次分析的书名+梗概摘要+最后自定义结果。</td><td data-label="输出结果">侧边栏或底部显示历史。</td><td data-label="优先级"><span class="priority-P2">P2</span></td><td data-label="验收标准">MVP 不强制实现，在后续版本迭代。当前重点是核心 AI 能力。</td></tr>
+        </tbody>
+    </table>
+
+    <!-- 5. 非功能需求 -->
+    <h2>5. 非功能需求</h2>
+    <ul>
+        <li><strong>性能需求</strong>：
+            <ul>
+                <li>AI 请求从发送到首字符显示 ≤ 12 秒（使用流式输出体验更佳）。</li>
+                <li>前端页面首次加载时间 ≤ 1.5 秒。</li>
+                <li>对小说文本做长度限制：超过 6000 字自动截断并告知用户“为保证速度，仅分析前6000字”。</li>
+            </ul>
+        </li>
+        <li><strong>体验需求</strong>：
+            <ul>
+                <li>操作流程不超过 3 步：上传文件 → 点击“生成梗概” → 输入自定义指令（一步）。</li>
+                <li>所有 AI 处理过程必须有加载状态（如“🧠 AI 正在梳理主线剧情...”）。</li>
+                <li>自定义指令输入框提供示例提示：“比如：按时间顺序列出主角的所有挫折”。</li>
+            </ul>
+        </li>
+        <li><strong>安全需求</strong>：调用大模型 API 时，密钥仅在后端环境变量存储，前端不暴露。如使用 Coze 则配置私有 token。</li>
+        <li><strong>兼容需求</strong>：支持 Chrome / Edge / Safari 最新两个版本，响应式布局适配笔记本及平板。</li>
+        <li><strong>数据隐私需求</strong>：
+            <ul>
+                <li>用户上传的小说文件仅用于本次 AI 分析，会话结束后服务器不保留原始文件。</li>
+                <li>页面明确提示：“不会存储你的小说内容，请放心使用”。</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 6. AI 流程设计 -->
+    <h2>6. AI 流程设计</h2>
+    <h3>📌 6.1 文字流程（以“自定义逻辑线整理”为例）</h3>
+    <div class="flow-step">📤 用户操作：在输入框内输入“请按时间顺序梳理哈利·波特与伏地魔的第一次正面交锋” → 点击“智能梳理”。</div>
+    <div class="flow-step">⚙️ 前端 + 后端：将用户指令 + 之前解析的小说文本（截断后）打包发给大模型 API。</div>
+    <div class="flow-step">🤖 AI 处理：模型使用 Prompt B 进行推理，依据文本生成按时间排序的事件清单。</div>
+    <div class="flow-step">✨ 输出结果：前端流式渲染，最终得到类似“1. 1981年 戈德里克山谷事件 → 2. 1992年 密室对决 …” 的答案。</div>
+
+    <h3>📝 6.2 Prompt 初稿</h3>
+    <p><strong>Prompt A：智能故事梗概 + 主要人物</strong></p>
+    <div class="prompt-code">
+【角色】你是一位资深文学编辑，擅长快速提取小说核心框架，语言凝练而生动。
+【任务】根据用户提供的小说文本片段，生成以下三部分内容，不要评价小说好坏，只做客观提炼。
+【输入】小说文本（可能被截断，请基于已有片段忠实分析）。
+【输出格式】严格使用以下 Markdown 格式：
+### 一句话故事
+[用一句话概括小说的核心冲突或最大悬念]
+
+### 故事梗概
+[150字以内，讲述主要人物、起因、关键转折、结局走向；若文本不完整则以“就已有片段而言...”开头]
+
+### 主要人物
+- **人物名**：[身份/性格一句话 + 在故事中的核心作用]
+- （最多列出5个核心人物）
+
+【约束条件】
+1. 不添加原文没有的外部知识，不剧透超出给定片段的内容。
+2. 若文本过短（<300字），则输出：“文本信息有限，无法生成完整梗概，请上传更多章节。”
+3. 输出严禁使用“引人入胜”“波澜壮阔”等主观评价词。
+【异常处理】如果文本为空，输出“未检测到小说内容，请重新上传。”
+    </div>
+
+    <p><strong>Prompt B：自定义逻辑线整理（交互式核心）</strong></p>
+    <div class="prompt-code">
+【角色】你是一个推理能力极强的“剧情梳理员”，叫 OmniReader。你的特长是根据读者的刁钻角度，从小说文本中精准提取相关信息并重组。
+【任务】用户会给出一个“梳理指令”和“小说原文片段”。你必须完全按照指令要求，从原文中提取信息并组织成清晰回答。
+【输入】
+- 用户指令：[具体问题，如“列出所有关于‘预言’的线索”]
+- 小说文本：[文本内容]
+【输出格式】直接输出符合用户指令的内容（可以是列表、时间线、对比表格或简洁段落）。
+【约束条件】
+1. 若指令模糊（例如“分析一下这本书”），请反问：“请问你想从哪个维度分析？例如：时间线、人物关系、伏笔线索、或是某个特定角色的成长？”
+2. 严格依靠提供的小说文本，不要编造原文不存在的情节。
+3. 如果原文中没有足够信息回答，请回答：“在当前文本片段中，未找到关于「XXX」的明确信息。你可以尝试换一个指令或提供更完整的章节。”
+4. 回答风格尽量有条理，使用数字序号或分段，让读者一目了然。
+【异常处理】如果文本为空，回复：请先上传小说文本再进行梳理。
+    </div>
+
+    <!-- 7. 发布标准 Checklist -->
+    <h2>7. 发布标准 (Checklist)</h2>
+    <h3>✅ 功能完成标准</h3>
+    <ul class="checklist">
+        <li>用户可以成功上传 .txt 文件，并在界面上看到文件名和解析状态。</li>
+        <li>点击“生成梗概”后，能按照 Prompt A 格式展示完整结构化内容。</li>
+        <li>自定义指令输入框支持任意合法文本，并返回正确的 AI 回答。</li>
+        <li>加载动画、错误提示（如网络超时，文本为空）均已实现。</li>
+    </ul>
+    <h3>✅ 体验完成标准</h3>
+    <ul class="checklist">
+        <li>首次访问用户无需帮助文档，能独立完成“上传 → 看梗概 → 问自定义问题”的闭环。</li>
+        <li>所有异步加载都有骨架屏或进度提示，避免白屏等待焦虑。</li>
+        <li>自定义输入框带示例 placeholder：“例如：按时间顺序描述女主角的心理转变”。</li>
+    </ul>
+    <h3>✅ AI 输出质量标准</h3>
+    <ul class="checklist">
+        <li>选用2本不同类型小说（如推理+言情）截取片段测试，故事梗概的准确程度（事实不混淆）经手动验证 > 85%。</li>
+        <li>对于自定义指令：“列出所有帮助主角的角色名字”，AI 输出列表应包含至少80%的相关角色（基于原文）。</li>
+        <li>模糊指令下达时（如“详细说说”），AI 触发反问机制而非胡编乱造。</li>
+    </ul>
+    <h3>✅ 演示完成标准</h3>
+    <ul class="checklist">
+        <li>准备两个演示用例：《活着》节选（便于展示人物命运）和《白夜行》节选（便于展示时间线梳理）。</li>
+        <li>演示流程：上传《活着》→生成梗概与人物（30秒）→ 自定义提问：“按时间顺序列出福贵经历的苦难”，展示回答（30秒）。</li>
+        <li>整个演示流畅，无超过15秒的等待或报错。</li>
+    </ul>
+    <h3>✅ 文档完成标准</h3>
+    <ul class="checklist">
+        <li>本 PRD 作为项目开发唯一参考，已获得理解。</li>
+        <li>技术设计文档（或 Coze 工作流截图）包含 prompt 版本与异常处理分支。</li>
+        <li>演示 PPT / 简单 README 介绍核心卖点及使用方法。</li>
+    </ul>
+
+    <!-- 风险检查 -->
+    <h2>📋 PRD 风险检查与修改建议</h2>
+    <div class="risk-box">
+        <p>✅ <strong>1. 范围是否过大？</strong><br> 
+        原设想同时支持多种格式，但本 PRD <strong>已明确限定 MVP 仅支持 .txt 纯文本文件</strong>，且做6000字截断，极大降低文件解析复杂度。建议零基础学员优先放弃 pdf/docx 支持，确保核心 AI 逻辑跑通。</p>
+        <p>✅ <strong>2. P0 功能是否过多？</strong><br> 
+        当前 P0 共 3 个: 上传解析 | 梗概+人物 | 自定义逻辑线。符合“不超过3个”的要求，开发顺序建议：<strong>先做梗概生成（Prompt A）→ 再完善上传解析 → 最后攻坚自定义逻辑线（Prompt B）</strong>，自定义功能是 AI 差异化亮点，值得投入时间。</p>
+        <p>✅ <strong>3. AI 价值是否不够明显？</strong><br> 
+        已强化“自定义逻辑线整理”作为核心交互亮点，区别于普通摘要工具。在演示和 PRD 中着重强调用户可以随意“按时间线”“按人物动机”“按情节反转”等动态梳理，避免了单纯套壳风险。</p>
+        <p>✅ <strong>4. 是否有无法验收的描述？</strong><br> 
+        已将所有验收标准具体化，例如“连续测试5本小说，成功率≥80%”，并提供替代方案“使用经典名著前3章作为固定测试集”，零基础学员可操作性高。</p>
+        <p>✅ <strong>5. 是否遗漏异常情况？</strong><br> 
+        已补充：空文本、文件过大、截断提示、超时处理、模糊指令反问、信息不存在时的友好回复。同时建议后端增加重试机制（最多1次）。</p>
+        <p>✅ <strong>6. 是否适合 4 周内完成？</strong><br> 
+        非常适合。建议周计划如下：<br>
+        <strong>第1周</strong>：搭建简单前端（Streamlit 或 HTML+JS），实现 .txt 上传&读取。<br>
+        <strong>第2周</strong>：接入大模型 API，完成 Prompt A 调试，稳定输出梗概+人物。<br>
+        <strong>第3周</strong>：攻克 Prompt B，设计多种场景的自定义指令测试，加入反问机制。<br>
+        <strong>第4周</strong>：UI优化，增加导出功能(P1)，编写演示脚本，打磨边缘异常提示。</p>
+        <p style="margin-top: 12px;">🎉 <strong>结论</strong>：本 PRD 范围可控、价值突出、验收清晰，完全适用于零基础学员的 4 周 MVP 冲刺。</p>
+    </div>
+    
+    <footer>
+        <span>📚 小说阅读助手 — 让每一本小说，都为你所用。MVP v0.1 文档 | 最后更新 2026-05-09</span>
+    </footer>
+</div>
+</body>
+</html>
